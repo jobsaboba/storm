@@ -276,14 +276,14 @@
   <section id="tab-rules" class="tabpane" hidden>
     <div class="rulecard">
       <h2>The picks</h2>
-      <p>Sandstorm's locked rule v5, unchanged:</p>
+      <p>Sandstorm's locked rule v6 (4 Dec 2026):</p>
       <ul>
         <li>UK &amp; Irish all-weather flat handicaps.</li>
         <li>Course &amp; distance winner — Sporting Life's own career C+D stat.</li>
-        <li>Ran within the last 28 days.</li>
-        <li>Today's official rating strictly below the last visible C+D winning mark. If the winning run isn't visible, the horse is allowed.</li>
+        <li>Today's official rating <b>at or below</b> the latest winning C+D mark from the horse's lifetime profile. Raised horses are vetoed.</li>
+        <li>At/below-mark picks are <b>exempt from the 28-day freshness window</b>; unverified marks still need a run inside 28 days.</li>
         <li>Priced 3/1–33/1 at selection.</li>
-        <li>Ranked shortest odds first, freshest last run as tiebreak; at most three per race.</li>
+        <li>Ranked shortest odds first, freshest last run as tiebreak. Three per race is the cap for unverified marks; every verified at/below-mark qualifier is included.</li>
       </ul>
       <p>Every qualifier is eligible. The 8+ runner rule belongs to the each-way book; a win-only bet does not need place terms.</p>
     </div>
@@ -333,7 +333,7 @@
 
 <footer class="hint">
   <b>Storm</b> · 2026 season · 1% win only at SP · all Sandstorm qualifiers<br>
-  Data: Sporting Life · Picks: Sandstorm v5 · © Dave Court
+  Data: Sporting Life · Picks: Sandstorm v6 · © Dave Court
   <span id="updated"></span>
 </footer>
 
@@ -540,6 +540,12 @@ function raceCard(rc){
     if(s.days != null) chips.push(`<span class="chip days">${esc(s.days)}d</span>`);
     if(s.mark != null && s.mark < 0)
       chips.push(`<span class="chip mark">${esc(Math.abs(s.mark))}lb off mark</span>`);
+    if(s.mark === 0)
+      chips.push(`<span class="chip mark">at winning mark</span>`);
+    if(s.stale_waived)
+      chips.push(`<span class="chip mark">stale run allowed</span>`);
+    if(s.lifetime_wins != null)
+      chips.push(`<span class="chip">${esc(s.lifetime_wins)}W · best ${esc(s.best_win_mark ?? "—")}</span>`);
     if(s.odds) chips.push(`<span class="chip">pick ${esc(s.odds)}</span>`);
     chips.push(`<span class="chip sp">SP ${esc(s.sp_txt || "—")}</span>`);
     if(s.stake > 0) chips.push(`<span class="chip">stake ${money(s.stake)}</span>`);

@@ -3,10 +3,11 @@
 storm.py — ⛈️ STORM win-only engine
 
 The same Sandstorm selection sheet (UK & Irish all-weather handicaps,
-course-&-distance winners dropping below their last winning mark, ran
-inside 28 days, priced 3/1–33/1, shortest first, max three a race),
-re-settled as a one-percent WIN-ONLY bankroll using the actual starting
-prices shown on Sporting Life's result pages.
+course-&-distance winners at or below their last winning mark, priced
+3/1–33/1, shortest first; the 28-day window is waived for at/below-mark
+picks and the three-per-race cap never bins one), re-settled as a
+one-percent WIN-ONLY bankroll using the actual starting prices shown on
+Sporting Life's result pages.
 
 Money rules:
   * bank starts at £10.00
@@ -44,6 +45,7 @@ import argparse
 import json
 import os
 import re
+import socket
 import subprocess
 import sys
 import time
@@ -54,6 +56,10 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import requests
+import urllib3.util.connection as _urllib3_conn
+
+# SL's CDN sometimes advertises a black-holed IPv6 route; force IPv4.
+_urllib3_conn.allowed_gai_family = lambda: socket.AF_INET
 
 BASE = Path(__file__).resolve().parent.parent
 # The compact result-page cache is shared with Sandstorm 1%: both books read
@@ -61,7 +67,8 @@ BASE = Path(__file__).resolve().parent.parent
 CACHE = Path(os.environ.get("STORM_CACHE",
                             Path.home() / "projects/sandstorm1/pipeline/cache"))
 DATA = BASE / "data"
-DRAFT_DIR = Path.home() / "wonderland" / "drafts-28"
+DRAFT_DIR = Path(os.environ.get(
+    "STORM_DRAFTS", Path.home() / "wonderland" / "drafts-28"))
 WON_CACHE = Path.home() / "wonderland" / "cache"
 SL = "https://www.sportinglife.com"
 
@@ -510,8 +517,14 @@ def settle_race(race: dict, compact: dict, bank: float):
             "cd": s.get("cd_history"),
             "days": s.get("days"),
             "mark": s.get("mark"),
+            "mark_state": s.get("mark_state"),
+            "at_or_below": s.get("at_or_below_mark"),
+            "stale_waived": s.get("stale_waived"),
             "or": s.get("or"),
             "ref_bha": s.get("ref_bha"),
+            "lifetime_wins": s.get("lifetime_wins"),
+            "best_win_mark": s.get("best_win_mark"),
+            "best_track_win_mark": s.get("best_track_win_mark"),
             "odds": s.get("odds"),
             "sp": show_sp,
             "sp_txt": show_sp_txt,
